@@ -266,9 +266,29 @@ describe('isTypeNonZero', () => {
   });
 });
 
+// A contract whose only function is `increment()`, with the shape Scarb 2.21.0 gives its abi:
+// no input or output carries a type.
+const counterOnlyIncrementAbi = [
+  { type: 'constructor', name: 'constructor', inputs: [] },
+  { type: 'function', name: 'increment', inputs: [], outputs: [], state_mutability: 'external' },
+  { type: 'event', name: 'counter::Counter::Event', kind: 'enum', variants: [] },
+];
+
 describe('isCairo1Abi', () => {
   test('should return true if ABI comes from Cairo 1 contract', () => {
     expect(isCairo1Abi([getInterfaceAbi()])).toEqual(true);
+  });
+
+  test('should return true for a compiled abi where no input or output carries a type', () => {
+    expect(isCairo1Abi(counterOnlyIncrementAbi)).toEqual(true);
+  });
+
+  test('should explain an empty abi', () => {
+    expect(() => isCairo1Abi([])).toThrow(
+      new Error(
+        'Unable to determine Cairo version: the abi is empty. The contract was probably declared without its abi: use the abi of its project.'
+      )
+    );
   });
 
   // Cairo 0 specific: when Cairo 0 support is dropped, keep the two tests below only if Starknet
@@ -355,6 +375,95 @@ describe('getAbiContractVersion', () => {
 
   test('should return undefined values when the only entry is a constructor without inputs', () => {
     const contractVersion: ContractVersion = getAbiContractVersion([constructorWithoutInputs]);
+    expect(contractVersion).toEqual({ cairo: undefined, compiler: undefined });
+  });
+
+  // In the abis below, no input or output carries a type: the version comes from fields that
+  // only Cairo 1 writes.
+  test('should recognize a compiled Cairo 1 abi where no input or output carries a type', () => {
+    const contractVersion: ContractVersion = getAbiContractVersion(counterOnlyIncrementAbi);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read state_mutability on a function', () => {
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      {
+        type: 'function',
+        name: 'increment',
+        inputs: [],
+        outputs: [],
+        state_mutability: 'external',
+      },
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read state_mutability on an l1_handler', () => {
+    // a contract whose only entry point is an l1_handler, as Scarb 2.21.0 writes it
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      {
+        type: 'l1_handler',
+        name: 'on_message',
+        inputs: [
+          { name: 'from_address', type: 'core::felt252' },
+          { name: 'value', type: 'core::felt252' },
+        ],
+        outputs: [],
+        state_mutability: 'external',
+      },
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read kind on an event', () => {
+    // a contract with no entry point: Scarb 2.21.0 still writes its Event enum
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      { type: 'event', name: 'counter::Counter::Event', kind: 'enum', variants: [] },
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read inputs on an event', () => {
+    // an event as Cairo 1.1.0 writes it
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      {
+        type: 'event',
+        name: 'Transfer',
+        inputs: [{ name: 'value', type: 'core::integer::u256' }],
+      },
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read an enum entry', () => {
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      {
+        type: 'enum',
+        name: 'core::bool',
+        variants: [
+          { name: 'False', type: '()' },
+          { name: 'True', type: '()' },
+        ],
+      },
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read an impl entry', () => {
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      { type: 'impl', name: 'CounterImpl', interface_name: 'counter::ICounter' },
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  // Cairo 0 specific: when Cairo 0 support is dropped, keep this test only if Starknet still
+  // holds Cairo 0 contracts; otherwise remove it.
+  test('should leave a Cairo 0 abi with no typed input or output undetermined', () => {
+    // Cairo 0 writes no `state_mutability` on an external function, and events with `keys`
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      { type: 'function', name: 'increment', inputs: [], outputs: [] },
+      { type: 'event', name: 'Incremented', keys: [], data: [] },
+    ]);
     expect(contractVersion).toEqual({ cairo: undefined, compiler: undefined });
   });
 });

@@ -16,9 +16,10 @@ import type { ParsingStrategy } from './parsingStrategy';
 /**
  * The abi parser for a flat abi written in Cairo 1 vocabulary.
  *
- * It is chosen when `getAbiVersion` answers 1 : the abi has no `interface` entry, and the first
- * function or constructor carrying any input or output declares it with a type containing `::`.
- * Three different things land here.
+ * It is chosen when `getAbiVersion` answers 1 : the abi has no `interface` entry, and either the
+ * first function carrying an input or an output, or the first constructor carrying an input,
+ * declares it with a type containing `::` ; or no entry carries a type, but the abi has a field
+ * that only Cairo 1 writes (see `getAbiContractVersion`). Three different things land here.
  *
  * The first is a genuine **Cairo V1 contract** (compiler 1.0 / 1.1), compiled before the abi
  * format grew its `interface` entry — roughly 2023. Those contracts are still on chain and still
