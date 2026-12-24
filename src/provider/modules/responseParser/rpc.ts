@@ -76,9 +76,16 @@ export class RPCResponseParser implements Omit<
   }
 
   public parseContractClassResponse(res: ContractClassPayload): ContractClassResponse {
+    // Some classes were declared with their abi encoded as text two or three times: decode it
+    // until it is no longer text.
+    let parsedAbi: any = res.abi;
+    // Each decoding of a text that holds a text gives a shorter text, so the loop ends.
+    while (isString(parsedAbi)) {
+      parsedAbi = JSON.parse(parsedAbi);
+    }
     return {
       ...(res as ContractClassResponse),
-      abi: isString(res.abi) ? JSON.parse(res.abi) : res.abi,
+      abi: parsedAbi,
     };
   }
 
