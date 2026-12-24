@@ -1,3 +1,9 @@
+## [11.14.10](https://github.com/starknet-foundation/starknet.js/compare/v11.14.9...v11.14.10) (2026-12-24)
+
+### Bug Fixes
+
+- **calldata:** detect the Cairo version of an abi where no input or output carries a type ([184e3bd](https://github.com/starknet-foundation/starknet.js/commit/184e3bd4de19ad61cbf2fdba34513443c3eae08f))
+
 ## [11.14.9](https://github.com/starknet-foundation/starknet.js/compare/v11.14.8...v11.14.9) (2026-12-24)
 
 ### Bug Fixes
