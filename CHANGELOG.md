@@ -1,3 +1,9 @@
+## [11.14.11](https://github.com/starknet-foundation/starknet.js/compare/v11.14.10...v11.14.11) (2026-12-24)
+
+### Bug Fixes
+
+- **provider:** decode a class abi encoded as text more than once ([3641a1b](https://github.com/starknet-foundation/starknet.js/commit/3641a1b9e3a1e2524e697e394b68305e9d6ec294))
+
 ## [11.14.10](https://github.com/starknet-foundation/starknet.js/compare/v11.14.9...v11.14.10) (2026-12-24)
 
 ### Bug Fixes
