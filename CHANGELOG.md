@@ -1,3 +1,9 @@
+## [11.14.9](https://github.com/starknet-foundation/starknet.js/compare/v11.14.8...v11.14.9) (2026-12-24)
+
+### Bug Fixes
+
+- **falcon:** harden ML-KEM async buffer handling ([a063a47](https://github.com/starknet-foundation/starknet.js/commit/a063a47b85978be31ec39d83b40a1ec0d8c0d037))
+
 ## [11.14.8](https://github.com/starknet-foundation/starknet.js/compare/v11.14.7...v11.14.8) (2026-12-23)
 
 ### Bug Fixes
