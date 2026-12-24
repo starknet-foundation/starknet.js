@@ -180,6 +180,7 @@ export const getArrayType = (type: string) => {
  * Test if an ABI comes from a Cairo 1 contract
  * @param abi representing the interface of a Cairo contract
  * @returns TRUE if it is an ABI from a Cairo1 contract
+ * @throws when the abi does not tell the Cairo version, for example when it is empty
  * @example
  * ```typescript
  * const isCairo1: boolean = isCairo1Abi(myAbi: Abi);
@@ -188,6 +189,12 @@ export const getArrayType = (type: string) => {
 export function isCairo1Abi(abi: Abi): boolean {
   const { cairo } = getAbiContractVersion(abi);
   if (cairo === undefined) {
+    // A contract can be declared with an empty abi: say it, as the version is not the problem.
+    if (abi.length === 0) {
+      throw Error(
+        'Unable to determine Cairo version: the abi is empty. The contract was probably declared without its abi: use the abi of its project.'
+      );
+    }
     throw Error('Unable to determine Cairo version');
   }
   return cairo === '1';
@@ -215,6 +222,8 @@ export function isTypeNonZero(type: string): boolean {
  * another Cairo 1 abi. The guess is wrong for a contract compiled by Cairo 2 that has no
  * `interface` entry (no external function, or functions declared one by one with
  * `#[external(v0)]`): the answer is '1' when the abi is recognized as Cairo 1.
+ * When no input or output carries a type, as in a contract whose only function is `increment()`,
+ * the Cairo version comes from fields that only a Cairo 1 abi has.
  * For a declared class, `provider.getContractVersion` gives the real compiler version: it reads
  * it in the Sierra program.
  * @param abi the abi of the contract
@@ -241,6 +250,23 @@ export function getAbiContractVersion(abi: Abi): ContractVersion {
   );
 
   if (!testSubject) {
+    // No input or output carries a type, as in a Cairo 2 contract whose only function is
+    // `increment()`, or whose only entry point is an l1_handler. Some fields exist only in a
+    // Cairo 1 abi:
+    // - `state_mutability` on a function or an l1_handler (Cairo 0 writes `stateMutability`);
+    // - `kind` or `inputs` on an event (Cairo 0 writes `keys` and `data`);
+    // - the `enum` and `impl` entries.
+    // Cairo 2 always writes an `Event` enum with `kind`, even in a contract with no event.
+    const hasCairo1OnlyField = abi.some(
+      (it) =>
+        it.type === 'enum' ||
+        it.type === 'impl' ||
+        ((it.type === 'function' || it.type === 'l1_handler') && 'state_mutability' in it) ||
+        (it.type === 'event' && ('kind' in it || 'inputs' in it))
+    );
+    if (hasCairo1OnlyField) {
+      return { cairo: '1', compiler: '1' };
+    }
     return { cairo: undefined, compiler: undefined };
   }
   const io = testSubject.inputs.length ? testSubject.inputs : testSubject.outputs;
