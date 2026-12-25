@@ -92,7 +92,11 @@ jobs:
     with:
       node: ${{ matrix.node }}
       version: ${{ matrix.version }}
-    secrets: inherit
+    # Only the secrets _test.yml declares: the test suite never gets the npm token.
+    secrets:
+      SNF_NODE_URL: ${{ secrets.SNF_NODE_URL }}
+      TEST_ACCOUNT_PRIVATE_KEY: ${{ secrets.TEST_ACCOUNT_PRIVATE_KEY }}
+      TEST_ACCOUNT_ADDRESS: ${{ secrets.TEST_ACCOUNT_ADDRESS }}
 
   # Builds, packs and installs the package as a user would: a broken entry point blocks the release.
   package-check:
@@ -118,7 +122,9 @@ jobs:
       && !contains(needs.*.result, 'cancelled')
       && github.event_name == 'push'
     uses: ./.github/workflows/_release.yml
-    secrets: inherit
+    # Only the npm token: semantic-release never sees the test account key.
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     permissions:
       packages: write
       pull-requests: write
@@ -133,7 +139,8 @@ jobs:
     with:
       debug: ${{ inputs.debug }}
       dry-run: ${{ inputs.dry-run }}
-    secrets: inherit
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     permissions:
       packages: write
       pull-requests: write
