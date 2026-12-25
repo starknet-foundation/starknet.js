@@ -273,12 +273,8 @@ export class CallData {
               const activeVariantNb = listVariants.findIndex(
                 (variant: any) => variant === activeVariant
               );
-              if (
-                typeof myEnum.unwrap() === 'object' &&
-                Object.keys(myEnum.unwrap()).length === 0 // empty object : {}
-              ) {
-                return [[`${prefix}${kk}`, felt(activeVariantNb)]];
-              }
+              // as for Option and Result: a unit variant holds `{}`, which adds no felt, while an
+              // empty array still adds its length
               return getEntries({ 0: activeVariantNb, 1: myEnum.unwrap() }, `${prefix}${kk}.`);
             }
             // normal object
