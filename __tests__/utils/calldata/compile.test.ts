@@ -131,6 +131,27 @@ describe('CallData.compile (no abi)', () => {
       ]);
     });
 
+    test('a custom enum whose active variant holds an empty array keeps its length', () => {
+      // used to drop the length: ["1","7"], so the contract read the 7 as the size of the array
+      const empty = new CairoCustomEnum({ Stop: undefined, Run: [] });
+      expect(CallData.compile({ v: empty, n: 7 })).toEqual(['1', '0', '7']);
+      // as the same array held by an Option or a Result
+      expect(CallData.compile({ v: new CairoOption(CairoOptionVariant.Some, []) })).toEqual([
+        '0',
+        '0',
+      ]);
+      expect(CallData.compile({ v: new CairoResult(CairoResultVariant.Ok, []) })).toEqual([
+        '0',
+        '0',
+      ]);
+    });
+
+    test('a custom enum whose active variant holds no data is its index alone', () => {
+      const unit = new CairoCustomEnum({ Run: undefined, Stop: {} });
+      expect(CallData.compile({ v: unit, n: 7 })).toEqual(['1', '7']);
+      expect(CallData.compile([unit, 7])).toEqual(['1', '7']);
+    });
+
     test('a dynamic array of ByteArrays keeps its own length in front', () => {
       const first = CairoByteArray.fromText('12345');
       const second = CairoByteArray.fromText('ab');
