@@ -91,25 +91,22 @@ function getCairo1AbiEvents(abi: Abi): AbiEvents {
   const abiEventsStructs = abi.filter((obj) => isAbiEvent(obj) && obj.kind === 'struct');
   const abiEventsEnums = abi.filter((obj) => isAbiEvent(obj) && obj.kind === 'enum');
   const abiEventsData: AbiEvents = abiEventsStructs.reduce((acc: CairoEvent, event: CairoEvent) => {
-    let nameList: string[] = [];
+    const nameList: string[] = [];
     let { name } = event;
-    let flat: boolean = false;
     const findName = (variant: CairoEventVariant) => variant.type === name;
     // eslint-disable-next-line no-constant-condition
     while (true) {
       const eventEnum = abiEventsEnums.find((eventE) => eventE.variants.some(findName));
       if (isUndefined(eventEnum)) break;
       const variant = eventEnum.variants.find(findName);
-      nameList.unshift(variant.name);
-      if (variant.kind === 'flat') flat = true;
+      // a flat variant adds no selector of its own to the event keys
+      if (variant.kind !== 'flat') nameList.unshift(variant.name);
       name = eventEnum.name;
     }
 
     if (nameList.length === 0) {
       throw new Error('inconsistency in ABI events definition.');
     }
-
-    if (flat) nameList = [nameList[nameList.length - 1]];
 
     const final = nameList.pop();
     let result: AbiEvents = {

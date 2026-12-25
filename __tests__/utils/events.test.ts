@@ -7,6 +7,7 @@ import {
   type InvokeTransactionReceiptResponse,
   type RPC,
   events,
+  hash,
   legacyDeployer,
 } from '../../src';
 import { getFunctionAbi, getInterfaceAbi, getAbiEntry } from '../factories/abi';
@@ -233,6 +234,49 @@ describe('Mocked: parseEvents', () => {
 
     expect(parsedEvents).toStrictEqual(result);
   });
+
+  test.each([
+    { component: 'flat', group: 'nested', path: ['Group', 'Transfer'] },
+    { component: 'nested', group: 'flat', path: ['Component', 'Transfer'] },
+    { component: 'flat', group: 'flat', path: ['Transfer'] },
+    { component: 'nested', group: 'nested', path: ['Component', 'Group', 'Transfer'] },
+  ])(
+    'should parse an event of a $group enum in a $component component',
+    ({ component, group, path }) => {
+      const eventEnum = (name: string, variant: string, type: string, kind: string) => ({
+        type: 'event',
+        kind: 'enum',
+        name,
+        variants: [{ name: variant, type, kind }],
+      });
+      const abi = [
+        getInterfaceAbi(),
+        {
+          type: 'event',
+          kind: 'struct',
+          name: 'test::Transfer',
+          members: [{ name: 'value', type: 'core::felt252', kind: 'data' }],
+        },
+        eventEnum('test::GroupEvent', 'Transfer', 'test::Transfer', 'nested'),
+        eventEnum('test::ComponentEvent', 'Group', 'test::GroupEvent', group),
+        eventEnum('test::Event', 'Component', 'test::ComponentEvent', component),
+      ];
+      const event: RPC.EmittedEvent = {
+        transaction_hash: '0x789',
+        transaction_index: 0,
+        event_index: 0,
+        block_hash: '0x1234',
+        block_number: 567,
+        from_address: 'test_address',
+        keys: path.map(hash.getSelectorFromName),
+        data: ['0x7'],
+      };
+
+      const parsedEvents = parseEvents([event], getAbiEvents(abi), {}, {}, createAbiParser(abi));
+
+      expect(parsedEvents).toMatchObject([{ 'test::Transfer': { value: 7n } }]);
+    }
+  );
 
   test('should return parsed  emitted events', () => {
     const abiEventAndVariantName = 'cairo_event_struct';
