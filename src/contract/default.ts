@@ -386,21 +386,23 @@ export class Contract implements ContractInterface {
     await this.ensureProvider();
 
     if (isAccount(this.providerOrAccount!)) {
+      let result: InvokeFunctionResponse;
       if (restInvokeOptions.paymasterDetails) {
         assert(
           typeof this.providerOrAccount.executePaymasterTransaction === 'function',
           NO_PAYMASTER_MESSAGE
         );
         // Send the calldata compiled with the abi, as execute() does below, not the raw arguments.
-        return this.providerOrAccount.executePaymasterTransaction(
+        result = await this.providerOrAccount.executePaymasterTransaction(
           [invocation],
           restInvokeOptions.paymasterDetails,
           restInvokeOptions.maxFeeInGasToken
         );
+      } else {
+        result = await this.providerOrAccount.execute(invocation, {
+          ...restInvokeOptions,
+        });
       }
-      const result: InvokeFunctionResponse = await this.providerOrAccount.execute(invocation, {
-        ...restInvokeOptions,
-      });
       if (waitForTransaction) {
         const provider = await this.ensureProvider();
         const result2: GetTransactionReceiptResponse = await provider.waitForTransaction(
