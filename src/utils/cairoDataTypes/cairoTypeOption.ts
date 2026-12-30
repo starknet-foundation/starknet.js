@@ -140,7 +140,13 @@ export class CairoTypeOption {
       throw new Error('"content" parameter has to be NOT defined when None variant is selected');
     }
 
-    if (content && typeof content === 'object' && 'next' in content) {
+    // the type of `next` is checked: a Cairo struct can have a member of that name
+    if (
+      content &&
+      typeof content === 'object' &&
+      'next' in content &&
+      typeof content.next === 'function'
+    ) {
       assert(
         isUndefined(variant),
         'when "content" parameter is an iterator, do not define "variant" parameter.'
