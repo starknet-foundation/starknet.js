@@ -8,6 +8,11 @@ on:
       dry-run:
         type: boolean
         default: false
+    secrets:
+      # Passed to npm as NODE_AUTH_TOKEN by the release step. GITHUB_TOKEN needs no entry:
+      # it is always in the secrets context.
+      NPM_TOKEN:
+        required: false
 
 jobs:
   release:
@@ -20,10 +25,10 @@ jobs:
     name: Run release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5.1.0
         with:
           ref: ${{ github.ref }}
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5.0.0
         with:
           node-version: lts/*
           cache: 'npm'

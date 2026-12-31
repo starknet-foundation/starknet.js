@@ -108,6 +108,7 @@ fix: repair some other bug
 - We’re using [Prettier](https://github.com/prettier/prettier) to format code, so don’t worry much about code formatting.
 - Don’t commit generated files, like minified JavaScript.
 - Don’t change the version number or changelog.
+- The actions the workflows use are locked in `.github/workflows/actions.lock`, GitHub's [workflow dependency lockfile](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles). If you add or change a `uses:` line, [regenerate it](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies): install the extension once with `gh extension install github/gh-actions-lock`, run `gh actions-lock` at the repository root and commit the lockfile with your change.
 - Don’t change the files in `skills/starknet-js/`. This agent skill describes the version written in its `SKILL.md` (`Skill verified against **starknet.js X.Y.Z**.`). The maintainers update it only when a new version is promoted to `latest`.
 - Use `npm run test:coverage` for a complete project test coverage.
 - Use, for example, `npm run test:coverage __tests__/utils/uint256.test.ts` for a single file coverage.
