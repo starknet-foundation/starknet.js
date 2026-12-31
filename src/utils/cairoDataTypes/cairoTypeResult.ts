@@ -130,7 +130,8 @@ export class CairoTypeResult {
     assert(!isUndefined(content), '"content" parameter has to be defined.');
     assert(content !== null, '"content" parameter has to be defined.');
 
-    if (typeof content === 'object' && 'next' in content) {
+    // the type of `next` is checked: a Cairo struct can have a member of that name
+    if (typeof content === 'object' && 'next' in content && typeof content.next === 'function') {
       assert(
         isUndefined(variant),
         'when "content" parameter is an iterator, do not define "variant" parameter.'

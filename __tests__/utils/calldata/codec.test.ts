@@ -303,6 +303,67 @@ describe('the composites, through an abi', () => {
     });
   });
 
+  describe('a struct with a member named next', () => {
+    // a value with a `next` must not be taken for the iterator of a response
+    const NODE = {
+      type: 'struct',
+      name: 'test::Node',
+      members: [
+        { name: 'value', type: 'core::felt252' },
+        { name: 'next', type: 'core::integer::u32' },
+      ],
+    };
+    const node = { value: 7, next: 9 };
+    const read = { value: 7n, next: 9n };
+
+    test('should compile and read back', () => {
+      expect(compile('test::Node', node, [NODE])).toEqual(['7', '9']);
+      expect(compileNamed('test::Node', node, [NODE])).toEqual(['7', '9']);
+      expect(parse('test::Node', ['7', '9'], [NODE])).toEqual(read);
+    });
+
+    test('should compile in an array', () => {
+      const type = 'core::array::Array::<test::Node>';
+      expect(compile(type, [node, node], [NODE])).toEqual(['2', '7', '9', '7', '9']);
+      expect(compileNamed(type, [node, node], [NODE])).toEqual(['2', '7', '9', '7', '9']);
+    });
+
+    test('should compile in a Some', () => {
+      const type = 'core::option::Option::<test::Node>';
+      const OPTION_NODE = {
+        type: 'enum',
+        name: type,
+        variants: [
+          { name: 'Some', type: 'test::Node' },
+          { name: 'None', type: '()' },
+        ],
+      };
+      const value = new CairoOption(CairoOptionVariant.Some, node);
+      expect(compile(type, value, [NODE, OPTION_NODE])).toEqual(['0', '7', '9']);
+      expect(compileNamed(type, value, [NODE, OPTION_NODE])).toEqual(['0', '7', '9']);
+      expect(parse(type, ['0', '7', '9'], [NODE, OPTION_NODE])).toEqual(
+        new CairoOption(CairoOptionVariant.Some, read)
+      );
+    });
+
+    test('should compile in an Ok and in an Err', () => {
+      const type = 'core::result::Result::<test::Node, test::Node>';
+      const RESULT_NODE = {
+        type: 'enum',
+        name: type,
+        variants: [
+          { name: 'Ok', type: 'test::Node' },
+          { name: 'Err', type: 'test::Node' },
+        ],
+      };
+      const ok = new CairoResult(CairoResultVariant.Ok, node);
+      const err = new CairoResult(CairoResultVariant.Err, node);
+      expect(compile(type, ok, [NODE, RESULT_NODE])).toEqual(['0', '7', '9']);
+      expect(compile(type, err, [NODE, RESULT_NODE])).toEqual(['1', '7', '9']);
+      expect(compileNamed(type, err, [NODE, RESULT_NODE])).toEqual(['1', '7', '9']);
+    });
+  });
+
   describe('Option', () => {
     test('should put the variant in front of a Some', () => {
       const value = new CairoOption(CairoOptionVariant.Some, 44);

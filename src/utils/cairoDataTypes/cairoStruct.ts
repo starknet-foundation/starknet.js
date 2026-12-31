@@ -94,7 +94,13 @@ export class CairoStruct {
     this.dynamicSelector = abiStruct.name;
     const strategies = Array.isArray(parsingStrategy) ? parsingStrategy : [parsingStrategy];
 
-    if (content && typeof content === 'object' && 'next' in content) {
+    // the type of `next` is checked: a Cairo struct can have a member of that name
+    if (
+      content &&
+      typeof content === 'object' &&
+      'next' in content &&
+      typeof content.next === 'function'
+    ) {
       this.content = CairoStruct.parser(content as Iterator<string>, abiStruct, strategies);
       return;
     }
