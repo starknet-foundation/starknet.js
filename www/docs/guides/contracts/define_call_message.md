@@ -202,6 +202,10 @@ const splitted: string[] = shortString.splitLongString(
 );
 ```
 
+When you pass text directly to a `CairoArray` of `felt252` or `bytes31`, each chunk keeps
+its UTF-8 bytes. For example, if the first 31 characters are ASCII and the last two are
+`67`, the second element is `0x3637` (the bytes for `6` and `7`). This also applies to `Span`.
+
 If you want to split your longString in an array of felts:
 
 ```typescript

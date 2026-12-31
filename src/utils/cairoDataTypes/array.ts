@@ -1,10 +1,10 @@
 import type { AllowArray } from '../../types';
 import assert from '../assert';
 import { getArrayType, isTypeArray } from '../calldata/cairo';
+import { longStringToFeltArray } from '../calldata/longString';
 import type { CairoTypeStrategy } from '../calldata/parser/cairoTypeStrategy.type';
 import { addCompiledFlag } from '../helpers';
 import { getNext, isBigNumberish } from '../num';
-import { splitLongString } from '../shortString';
 import { CairoBytes31 } from './bytes31';
 import { CairoFelt252 } from './felt';
 import { isCairoType, type CairoType } from './cairoType.interface';
@@ -141,7 +141,7 @@ export class CairoArray {
     const holdsText =
       elementType === CairoFelt252.abiSelector || elementType === CairoBytes31.abiSelector;
     return typeof content === 'string' && !isBigNumberish(content) && holdsText
-      ? splitLongString(content)
+      ? longStringToFeltArray(content)
       : content;
   }
 

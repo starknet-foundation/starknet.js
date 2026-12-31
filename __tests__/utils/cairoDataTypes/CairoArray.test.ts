@@ -86,6 +86,17 @@ describe('CairoArray class Unit Tests', () => {
       expect([...new CairoArray(LONG_TEXT, BYTES31, S).toApiRequest()]).toEqual(LONG_TEXT_FELTS);
     });
 
+    test.each([FELTS, BYTES31, 'core::array::Span::<core::felt252>'])(
+      'should keep numeric-looking chunks as text for %s',
+      (type) => {
+        const prefix = 'a'.repeat(31);
+        const decimal = new CairoArray(`${prefix}67`, type, S);
+        const hex = new CairoArray(`${prefix}0x12`, type, S);
+        expect(decimal.toApiRequest()[2]).toBe(0x3637n.toString());
+        expect(hex.toApiRequest()[2]).toBe(0x30783132n.toString());
+      }
+    );
+
     test('should split it for a Span as well as an Array', () => {
       expect([
         ...new CairoArray(LONG_TEXT, 'core::array::Span::<core::felt252>', S).toApiRequest(),
