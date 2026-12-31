@@ -1,3 +1,9 @@
+## [11.14.23](https://github.com/starknet-foundation/starknet.js/compare/v11.14.22...v11.14.23) (2026-12-31)
+
+### Bug Fixes
+
+- **account:** refuse transaction version 0 instead of sending a V3 transaction ([2619197](https://github.com/starknet-foundation/starknet.js/commit/2619197bd011514e36d0fb044e1fafb6718c4b6a))
+
 ## [11.14.22](https://github.com/starknet-foundation/starknet.js/compare/v11.14.21...v11.14.22) (2026-12-31)
 
 ### Bug Fixes
