@@ -5,6 +5,7 @@ import {
   Contract,
   PaymasterRpc,
   RpcProvider,
+  createTransactionReceipt,
   fastExecute,
   logger,
   paymasterPlugin,
@@ -218,6 +219,42 @@ describe('Paymaster plugin', () => {
         undefined
       );
     });
+
+    test.each(['SUCCEEDED', 'REVERTED'])(
+      'contract.invoke with waitForTransaction waits for a %s paymaster transaction',
+      async (executionStatus) => {
+        const account = new Account({ provider, address, signer });
+        jest
+          .spyOn(account, 'executePaymasterTransaction')
+          .mockResolvedValue({ transaction_hash: '0x1' });
+        const receipt = createTransactionReceipt({
+          type: 'INVOKE',
+          transaction_hash: '0x1',
+          execution_status: executionStatus,
+          finality_status: 'ACCEPTED_ON_L2',
+        } as any);
+        const waitSpy = jest
+          .spyOn(account.provider, 'waitForTransaction')
+          .mockResolvedValue(receipt);
+        const contract = new Contract({
+          abi: erc20Abi,
+          address: '0x123',
+          providerOrAccount: account,
+        });
+
+        const result = contract.invoke('transfer', ['0x456', 100], {
+          paymasterDetails,
+          waitForTransaction: true,
+        });
+
+        if (executionStatus === 'SUCCEEDED') {
+          await expect(result).resolves.toBe(receipt);
+        } else {
+          await expect(result).rejects.toThrow('Transaction failed');
+        }
+        expect(waitSpy).toHaveBeenCalledWith('0x1');
+      }
+    );
 
     test('contract.estimate sends the calldata compiled with the abi', async () => {
       const fee: PaymasterFeeEstimate = {
