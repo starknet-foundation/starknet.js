@@ -53,7 +53,7 @@ export class Deployer implements DeployerInterface {
           ],
         },
         address: calculateContractAddressFromHash(
-          unique ? starkCurve.pedersen(address, deploySalt) : deploySalt,
+          unique ? starkCurve.pedersen(address, BigInt(deploySalt)) : deploySalt,
           classHash,
           compiledConstructorCallData,
           unique ? this.address : 0
