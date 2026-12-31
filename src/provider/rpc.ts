@@ -282,7 +282,7 @@ export class RpcProvider implements ProviderInterface {
         await wait(retryInterval);
       }
       retriesCount -= 1;
-      if (retriesCount <= 0) {
+      if (!isTargetBlock && retriesCount <= 0) {
         throw new Error(`waitForBlock() timed-out after ${retries} tries.`);
       }
     }
