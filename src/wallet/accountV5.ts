@@ -38,6 +38,7 @@ import {
   switchStarknetChain,
   watchAsset,
 } from './connectV5';
+import { toWalletApiCall } from './adapterV6';
 import type { WalletAccountV5Options } from './types/index.type';
 import type { PaymasterInterface } from '../plugins/paymaster';
 import { defaultDeployer } from '../deployer';
@@ -235,16 +236,8 @@ export class WalletAccountV5 extends Account {
    * // result = { transaction_hash: '0x...' }
    * ```
    */
-  override execute(calls: AllowArray<Call>) {
-    const txCalls = [].concat(calls as any).map((it) => {
-      const { contractAddress, entrypoint, calldata } = it;
-      return {
-        contract_address: contractAddress,
-        entry_point: entrypoint,
-        calldata,
-      };
-    });
-
+  override async execute(calls: AllowArray<Call>) {
+    const txCalls = ([] as Call[]).concat(calls).map(toWalletApiCall);
     const params = {
       calls: txCalls,
     };

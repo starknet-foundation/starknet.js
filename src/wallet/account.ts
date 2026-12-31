@@ -26,6 +26,7 @@ import {
   switchStarknetChain,
   watchAsset,
 } from './connect';
+import { toWalletApiCall } from './adapterV6';
 import type { StarknetWalletProvider, WalletAccountV4Options } from './types/index.type';
 import type { PaymasterOptions } from '../plugins/paymaster/types/index.type';
 import type { PaymasterInterface } from '../plugins/paymaster';
@@ -149,16 +150,8 @@ export class WalletAccount extends Account {
   }
 
   // ACCOUNT METHODS
-  override execute(calls: AllowArray<Call>) {
-    const txCalls = [].concat(calls as any).map((it) => {
-      const { contractAddress, entrypoint, calldata } = it;
-      return {
-        contract_address: contractAddress,
-        entry_point: entrypoint,
-        calldata,
-      };
-    });
-
+  override async execute(calls: AllowArray<Call>) {
+    const txCalls = ([] as Call[]).concat(calls).map(toWalletApiCall);
     const params = {
       calls: txCalls,
     };
