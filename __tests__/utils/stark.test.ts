@@ -486,6 +486,12 @@ describe('stark', () => {
       );
     });
 
+    test('throws error for provided version 0, instead of using the default version', () => {
+      expect(() => stark.toTransactionVersion('0x3', 0)).toThrow(
+        'providedVersion 0x0 is not ETransactionVersion'
+      );
+    });
+
     test('throws error for invalid default version', () => {
       expect(() => stark.toTransactionVersion('0x999')).toThrow(
         'defaultVersion 0x999 is not ETransactionVersion'
@@ -515,6 +521,10 @@ describe('stark', () => {
 
     test('throws error for unsupported version', () => {
       expect(() => stark.toFeeVersion('0x999')).toThrow('toFeeVersion: 0x999 is not supported');
+    });
+
+    test('throws error for version 0', () => {
+      expect(() => stark.toFeeVersion(0)).toThrow('toFeeVersion: 0x0 is not supported');
     });
   });
 

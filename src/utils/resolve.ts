@@ -33,7 +33,7 @@ import { toHex } from './num';
  * ```
  */
 export function isV3Tx(details: InvocationsDetailsWithNonce): details is V3TransactionDetails {
-  const version = details.version ? toHex(details.version) : ETransactionVersion.V3;
+  const version = toHex(details.version ?? ETransactionVersion.V3);
   return version === ETransactionVersion.V3 || version === ETransactionVersion.F3;
 }
 

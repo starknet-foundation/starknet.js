@@ -390,6 +390,14 @@ describe('isV3Tx', () => {
     };
     expect(isV3Tx(v1Details)).toBe(false);
   });
+
+  test('returns false for V0 transactions', () => {
+    const v0Details: InvocationsDetailsWithNonce = {
+      nonce: 1,
+      version: 0,
+    };
+    expect(isV3Tx(v0Details)).toBe(false);
+  });
 });
 
 describe('isPreConfirmedBlock', () => {

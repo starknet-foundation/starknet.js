@@ -480,12 +480,14 @@ export function intDAM(dam: EDataAvailabilityMode): EDAMode {
  * ```
  */
 export function toTransactionVersion(defaultVersion: BigNumberish, providedVersion?: BigNumberish) {
-  const version = providedVersion ? toHex(providedVersion) : toHex(defaultVersion);
+  // 0 is a version, not a missing one
+  const isProvided = providedVersion !== undefined && providedVersion !== null;
+  const version = toHex(isProvided ? providedVersion : defaultVersion);
   const validVersions = Object.values(ETransactionVersion3);
 
   if (!validVersions.includes(version as ETransactionVersion3)) {
     throw Error(
-      `${providedVersion ? 'providedVersion' : 'defaultVersion'} ${version} is not ETransactionVersion`
+      `${isProvided ? 'providedVersion' : 'defaultVersion'} ${version} is not ETransactionVersion`
     );
   }
 
@@ -504,7 +506,7 @@ export function toTransactionVersion(defaultVersion: BigNumberish, providedVersi
  * ```
  */
 export function toFeeVersion(providedVersion?: BigNumberish): ETransactionVersion | undefined {
-  if (!providedVersion) return undefined;
+  if (providedVersion === undefined || providedVersion === null) return undefined;
   const version = toHex(providedVersion);
 
   if (version === ETransactionVersion.V3) return ETransactionVersion.F3;
