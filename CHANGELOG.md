@@ -1,3 +1,9 @@
+## [11.14.22](https://github.com/starknet-foundation/starknet.js/compare/v11.14.21...v11.14.22) (2026-12-31)
+
+### Bug Fixes
+
+- **calldata:** drop the length of an empty Cairo 0 array from a parsed response ([0d7f37d](https://github.com/starknet-foundation/starknet.js/commit/0d7f37dc7c6cb641af0ceffe1c789a6e5215cc92))
+
 ## [11.14.21](https://github.com/starknet-foundation/starknet.js/compare/v11.14.20...v11.14.21) (2026-12-31)
 
 ### Bug Fixes
