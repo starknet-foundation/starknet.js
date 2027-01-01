@@ -708,5 +708,30 @@ describe('Account - Paymaster integration', () => {
 
       expect(result).toEqual({ transaction_hash: '0x123' });
     });
+
+    test('should throw if maxFeeInGasToken is 0n and the fee is not zero', async () => {
+      const details: PaymasterDetails = {
+        feeMode: { mode: 'default', gasToken: '0x456' },
+      };
+
+      await expect(
+        getAccount().executePaymasterTransaction(originalCalls, details, 0n)
+      ).rejects.toThrow('Gas token price is too high');
+    });
+
+    test('should compare a string fee and a string maxFeeInGasToken as numbers', async () => {
+      const details: PaymasterDetails = {
+        feeMode: { mode: 'default', gasToken: '0x456' },
+      };
+      // 0x4b0 is 1200, so it is above 0x9. In alphabetical order, '0x4b0' comes before '0x9'.
+      mockBuildTransaction.mockResolvedValueOnce({
+        ...paymasterResponse,
+        fee: { ...paymasterResponse.fee, suggested_max_fee_in_gas_token: '0x4b0' },
+      });
+
+      await expect(
+        getAccount().executePaymasterTransaction(originalCalls, details, '0x9')
+      ).rejects.toThrow('Gas token price is too high');
+    });
   });
 });
