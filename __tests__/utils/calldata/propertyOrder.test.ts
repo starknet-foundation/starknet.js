@@ -1,5 +1,6 @@
 import {
   CairoCustomEnum,
+  CairoFixedArray,
   CairoOption,
   CairoOptionVariant,
   CairoResult,
@@ -230,6 +231,50 @@ describe('orderPropsByAbi', () => {
         ['x', 1],
         ['y', 2],
       ]);
+    });
+  });
+
+  // `CairoFixedArray.compile()` gives an object, with the items by index: { '0': item0, '1': item1 }.
+  // It must give the same calldata as the plain array of the same items.
+  describe('a fixed array given as the object of CairoFixedArray.compile()', () => {
+    test.each([
+      ['core::felt252', [1, 2], ['1', '2']],
+      ['core::integer::u256', [cairo.uint256(5), 6], ['5', '0', '6', '0']],
+      [
+        'test::Point',
+        [
+          { y: 2, x: 1 },
+          { y: 4, x: 3 },
+        ],
+        ['1', '2', '3', '4'],
+      ],
+      [
+        'test::Shape',
+        [new CairoCustomEnum({ Dot: { y: 2, x: 1 } }), new CairoCustomEnum({ Nothing: {} })],
+        ['0', '1', '2', '2'],
+      ],
+      ['core::array::Array::<core::integer::u8>', [[1, 2], [3]], ['2', '1', '2', '1', '3']],
+      [
+        '[core::integer::u8; 3]',
+        [CairoFixedArray.compile([1, 2, 3]), [4, 5, 6]],
+        ['1', '2', '3', '4', '5', '6'],
+      ],
+    ])('items of type %s', (itemType, items, expected) => {
+      const type = `[${itemType}; 2]`;
+      expect(compileNamed(type, items)).toEqual(expected);
+      expect(compileNamed(type, CairoFixedArray.compile(items))).toEqual(expected);
+    });
+
+    test('is refused when the number of items is wrong', () => {
+      expect(() =>
+        compileNamed('[test::Point; 2]', CairoFixedArray.compile([{ x: 1, y: 2 }]))
+      ).toThrow('object provided do not includes  2 properties. 1 items provided.');
+    });
+
+    test('a string is not split in items, even when its length is right', () => {
+      expect(() => compileNamed('[core::felt252; 2]', 'ab')).toThrow(
+        'Invalid input: expected Array or Object, got string'
+      );
     });
   });
 

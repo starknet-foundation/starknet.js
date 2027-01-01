@@ -191,7 +191,13 @@ export default function orderPropsByAbi(
         `ABI type ${abiParam}: object provided do not includes  ${arraySize} properties. ${Object.keys(input).length} items provided.`
       );
     }
-    return orderInput(input, typeInFixedArray);
+    // a value that is not an object, like a string of the right length, holds no items. Do not
+    // split it: it is refused later, when the calldata is built
+    if (typeof input !== 'object') {
+      return input;
+    }
+    // the shape made by `CairoFixedArray.compile()`: each value of the object is an item
+    return Object.values(input).map((myElem) => orderInput(myElem, typeInFixedArray));
   }
 
   function orderTuple(unorderedObject2: RawArgsObject, abiParam: string): object {
